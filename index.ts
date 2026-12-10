@@ -26,7 +26,7 @@
  *    {
  *      "pass-secrets": {
  *        "mappings": {
- *          "apikeys/project": "PROJECT_API_KEY",
+ *          "apikeys/project": "PROJECT_API_KEY"
  *        }
  *      }
  *    }
