@@ -43,12 +43,14 @@ interface PassSecretsConfig {
 
 interface SettingsFile {
   "pass-secrets"?: PassSecretsConfig;
+  mappings?: Record<string, string>;
 }
 
 // ── Constants ─────────────────────────────────────────────────────────
 
 const MIN_REDACT_LENGTH = 5; // shorter strings risk false positives
 const SETTINGS_PATH = resolve(homedir(), ".pi/agent/settings.json");
+const PROJECT_SECRETS_NAME = ".pi-pass.json";
 const PASS_BIN = "pass";
 
 // ── State ─────────────────────────────────────────────────────────────
@@ -64,14 +66,29 @@ const originalEnv = new Map<string, string | undefined>();
 
 // ── Settings ──────────────────────────────────────────────────────────
 
-function readConfig(): PassSecretsConfig {
+function readConfigFile(path: string): PassSecretsConfig {
   try {
-    if (!existsSync(SETTINGS_PATH)) return { mappings: {} };
-    const raw = JSON.parse(readFileSync(SETTINGS_PATH, "utf-8")) as SettingsFile;
-    return raw["pass-secrets"] ?? { mappings: {} };
+    if (!existsSync(path)) return { mappings: {} };
+    const raw = JSON.parse(readFileSync(path, "utf-8")) as SettingsFile;
+    const cfg = raw["pass-secrets"] ?? (raw.mappings ? { mappings: raw.mappings } : { mappings: {} });
+    return { mappings: cfg.mappings ? {} };
   } catch {
     return { mappings: {} };
   }
+}
+
+function readConfig(): PassSecretsConfig {
+  const globalConfig = readConfigFile(SETTINGS_PATH);
+  const projectConfig = readConfigFile(resolve(process.cwd(), PROJECT_SECRETS_NAME));
+  return { mappings: { ...globalConfig.mappings, ...projectConfig.mappings } };
+}
+
+function configSources(): string[] {
+  const sources: string[] = [];
+  if (Object.keys(readConfigFile(SETTINGS_PATH).mappings).length > 0) sources.push(SETTINGS_PATH);
+  const projectPath = resolve(process.cwd(), PROJECT_SECRETS_NAME);
+  if (Object.keys(readConfigFile(projectPath).mappings).length > 0) sources.push(projectPath);
+  return sources;
 }
 
 // ── Pass wrapper ──────────────────────────────────────────────────────
@@ -264,6 +281,7 @@ export default function passSecretsExtension(pi: ExtensionAPI) {
           ctx.ui.notify("pass: no secrets loaded", "info");
           return;
         }
+        const sources = configSources();
         const lines: string[] = [];
         for (const [passPath, envVar] of loadedPaths) {
           const secret = loadedSecrets.get(envVar) ?? "";
@@ -272,6 +290,7 @@ export default function passSecretsExtension(pi: ExtensionAPI) {
             : "(short)";
           lines.push(`  pass show ${passPath} → $${envVar}=${preview}`);
         }
+        if (sources.length > 0) lines.push(`  sources: ${sources.join(", ")}`);
         ctx.ui.notify(`Loaded secrets:\n${lines.join("\n")}`, "info");
         return;
       }
