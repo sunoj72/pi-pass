@@ -20,6 +20,17 @@
  *      }
  *    }
  *
+ * 2b. Optionally add project-scoped mappings in .pi-pass.json in the current working directory.
+ *     Same structure (either the full "pass-secrets" wrapper or a bare { "mappings": ... }),
+ *     loaded AFTER the global file so project entries win on conflict:
+ *    {
+ *      "pass-secrets": {
+ *        "mappings": {
+ *          "apikeys/project": "PROJECT_API_KEY",
+ *        }
+ *      }
+ *    }
+ *
  * 3. Reference in provider/model config via $ENV_VAR syntax.
  *
  * ## Commands
@@ -301,7 +312,8 @@ export default function passSecretsExtension(pi: ExtensionAPI) {
           "  /pass-secrets reload  — re-read secrets from pass\n" +
           "  /pass-secrets status  — show loaded keys (values redacted)\n" +
           "  /pass-secrets help    — show this help\n\n" +
-          "Configure mappings in ~/.pi/agent/settings.json:\n" +
+          "Configure mappings in ~/.pi/agent/settings.json (global) or\n" +
+          ".pi-pass.json in the current project directory (project entries win on conflict):\n" +
           '  "pass-secrets": { "mappings": { "apikeys/openai": "OPENAI_API_KEY" } }',
           "info",
         );
