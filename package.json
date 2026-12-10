@@ -10,11 +10,11 @@
     "secrets",
     "api-keys"
   ],
-  "author": "Oliver Kiessler",
+  "author": "Soonho Kim (forked from okiess/pi-pass-secrets)",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/okiess/pi-pass-secrets.git"
+    "url": "git+https://github.com/sunoj72/pi-pass-secrets.git"
   },
   "pi": {
     "extensions": ["./index.ts"]
