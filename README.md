@@ -13,7 +13,7 @@ Pi Coding Agent extension that reads API keys from [GNU Password Store](https://
 
 ## How it works
 
-1. On `session_start`, the extension reads configured pass paths (include project root dir.) and injects them into `process.env`
+1. On `session_start`, the extension reads the pass paths configured in `~/.pi/agent/settings.json`, then any project-scoped mappings from `.pi-pass.json` in the current project directory (project entries win on conflict) and injects them into `process.env`
 2. All subsequent tool calls (including bash) inherit the secrets
 3. A global `tool_result` hook scans every tool output for known secret values and replaces matches with `[REDACTED]`
 4. On `session_shutdown`, secrets are cleared from `process.env`
@@ -69,7 +69,7 @@ No changes needed — the extension injects the env var before providers resolve
 
 | Command | Description |
 |---------|-------------|
-| `/pass-secrets status` | Show loaded keys (values masked: `sk-a...4670`) |
+| `/pass-secrets status` | Show loaded keys (values masked: `sk-a...4670`) and sources |
 | `/pass-secrets reload` | Re-read all secrets from pass |
 | `/pass-secrets help` | Show help |
 
