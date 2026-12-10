@@ -13,7 +13,7 @@ Pi Coding Agent extension that reads API keys from [GNU Password Store](https://
 
 ## How it works
 
-1. On `session_start`, the extension reads configured pass paths and injects them into `process.env`
+1. On `session_start`, the extension reads configured pass paths (include project root dir.) and injects them into `process.env`
 2. All subsequent tool calls (including bash) inherit the secrets
 3. A global `tool_result` hook scans every tool output for known secret values and replaces matches with `[REDACTED]`
 4. On `session_shutdown`, secrets are cleared from `process.env`
@@ -21,13 +21,7 @@ Pi Coding Agent extension that reads API keys from [GNU Password Store](https://
 ## Install
 
 ```bash
-pi install git:github.com/okiess/pi-pass-secrets
-```
-
-Or locally during development:
-
-```bash
-pi install ~/workspace/versioned/pi-pass-secrets
+pi install git:github.com/sunoj72/pi-pass
 ```
 
 ## Setup
@@ -55,6 +49,9 @@ Add to `~/.pi/agent/settings.json`:
   }
 }
 ```
+
+2.1. 프로젝트 루트 디렉토리에 .pi-pass.json 파일에 동일한 형식으로 추가 설정 가능.
+
 
 ### 3. Reference in provider config
 
