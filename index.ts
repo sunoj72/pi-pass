@@ -71,7 +71,7 @@ function readConfigFile(path: string): PassSecretsConfig {
     if (!existsSync(path)) return { mappings: {} };
     const raw = JSON.parse(readFileSync(path, "utf-8")) as SettingsFile;
     const cfg = raw["pass-secrets"] ?? (raw.mappings ? { mappings: raw.mappings } : { mappings: {} });
-    return { mappings: cfg.mappings ? {} };
+    return { mappings: cfg.mappings ?? {} };
   } catch {
     return { mappings: {} };
   }
