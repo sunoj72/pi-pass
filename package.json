@@ -1,6 +1,6 @@
 {
-  "name": "pi-pass-secrets",
-  "version": "1.0.2",
+  "name": "pi-pass",
+  "version": "1.0.0",
   "description": "Pi extension that reads API keys from GNU Password Store (pass) on startup and redacts them from all tool output",
   "keywords": [
     "pi-package",
@@ -14,7 +14,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sunoj72/pi-pass-secrets.git"
+    "url": "git+https://github.com/sunoj72/pi-pass.git"
   },
   "pi": {
     "extensions": ["./index.ts"]
